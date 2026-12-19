@@ -8,7 +8,7 @@ Entry for the make.fun competition `u-namduong-dev1809-the-cold-email-subject-li
 
 ## Final text
 
-> Formula: {Name}, {rival} just {move}; your {asset} still {gap} — before your {customers} switch. Example: Priya, Brightpath just added Sunday hours; your booking page still hides Saturdays — before your Saturday patients switch.
+> Formula: {Name}: {rival} added {move}—will your {customers} switch? Example: Priya: Brightpath added Sunday hours—will your Saturday patients switch?
 
 ## Run
 

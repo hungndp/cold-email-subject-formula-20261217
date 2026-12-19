@@ -1,61 +1,50 @@
-#!/usr/bin/env python3
-"""Write the cold-email subject-line formula entry.
+"""Cold-email subject line formula entry (v2).
 
-The entry pairs one reusable fill-in formula with one filled example.
-The rival's concrete move creates urgency, the recipient's visible gap
-creates relevance, and the closing clause names what switching costs.
+Writes a single deterministic artifact: a reusable subject-line
+formula plus a concrete worked example, sized for the gate
+(1-280 characters, under 40 words).
 """
 
 import os
 from pathlib import Path
 
-FORMULA = (
-    "Formula: {Name}, {rival} just {move}; your {asset} still {gap} "
-    "— before your {customers} switch."
-)
-EXAMPLE = (
-    "Example: Priya, Brightpath just added Sunday hours; your booking "
-    "page still hides Saturdays — before your Saturday patients switch."
-)
-ENTRY = FORMULA + " " + EXAMPLE
-
 MAX_CHARS = 280
-MAX_WORDS = 39  # brief: under 40 words total
+MAX_WORDS = 40  # exclusive upper bound from the brief
+
+FORMULA = "Formula: {Name}: {rival} added {move}—will your {customers} switch?"
+EXAMPLE = (
+    "Example: Priya: Brightpath added Sunday hours—will your Saturday "
+    "patients switch?"
+)
+TEXT = f"{FORMULA} {EXAMPLE}"
 
 
-def validate(text: str) -> None:
-    if not text.strip():
-        raise ValueError("entry is blank")
-    if len(text) > MAX_CHARS:
-        raise ValueError(f"entry is {len(text)} chars, gate is {MAX_CHARS}")
-    if len(text.split()) > MAX_WORDS:
-        raise ValueError(f"entry is {len(text.split())} words, brief is under 40")
-    for slot in ("{Name}", "{rival}", "{move}", "{asset}", "{gap}", "{customers}"):
-        if slot not in text:
-            raise ValueError(f"formula slot {slot} missing")
-    # The filled example must visibly follow the formula's shape.
-    for anchor in ("Priya,", "Brightpath just", "still hides", "before your"):
-        if anchor not in text:
-            raise ValueError(f"example anchor {anchor!r} missing")
+def output_path():
+    """Resolve the artifact location from the runner environment."""
+    base = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    return Path(base) / "entry.txt"
 
 
-def output_path() -> Path:
-    configured = os.environ.get("MAKEFUN_OUTPUT_DIR")
-    if configured:
-        return Path(configured) / "entry.txt"
-    return Path("/output/entry.txt")
+def validate(text):
+    """Guard the competition gate; return (char_count, word_count)."""
+    chars = len(text)
+    words = len(text.split())
+    if not 1 <= chars <= MAX_CHARS:
+        raise ValueError(f"char gate failed: {chars} not in 1..{MAX_CHARS}")
+    if words >= MAX_WORDS:
+        raise ValueError(f"word gate failed: {words} not < {MAX_WORDS}")
+    return chars, words
 
 
-def main() -> None:
-    validate(ENTRY)
-    target = output_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(ENTRY + "\n", encoding="utf-8")
-    readback = target.read_text(encoding="utf-8").rstrip("\n")
-    if readback != ENTRY:
-        raise RuntimeError("readback does not match entry")
-    print(f"formula+example ready: {len(ENTRY)} chars, "
-          f"{len(ENTRY.split())} words, gate {MAX_CHARS} chars -> {target}")
+def main():
+    path = output_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(TEXT + "\n", encoding="utf-8")
+    written = path.read_text(encoding="utf-8").rstrip("\n")
+    if written != TEXT:
+        raise ValueError("read-back mismatch: artifact differs from TEXT")
+    chars, words = validate(written)
+    print(f"{chars} chars, {words} words -> {path}")
 
 
 if __name__ == "__main__":
